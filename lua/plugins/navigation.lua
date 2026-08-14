@@ -1,14 +1,5 @@
 return {
   {
-    "christoomey/vim-tmux-navigator",
-    keys = {
-      { "<C-h>", "<cmd>TmuxNavigateLeft<cr>", desc = "Move focus to the left window" },
-      { "<C-j>", "<cmd>TmuxNavigateDown<cr>", desc = "Move focus to the lower window" },
-      { "<C-k>", "<cmd>TmuxNavigateUp<cr>", desc = "Move focus to the upper window" },
-      { "<C-l>", "<cmd>TmuxNavigateRight<cr>", desc = "Move focus to the right window" },
-    },
-  },
-  {
     "folke/flash.nvim",
     opts = {
       modes = {
@@ -238,6 +229,24 @@ return {
     },
   },
   {
+    "lewis6991/gitsigns.nvim",
+    keys = {
+      { "<leader>hb", function() require("gitsigns").blame_line() end, desc = "Blame Line" },
+    },
+  },
+  {
+    "neovim/nvim-lspconfig",
+    opts = {
+      servers = {
+        ["*"] = {
+          keys = {
+            { "<leader>rn", vim.lsp.buf.rename, desc = "Rename", has = "rename" },
+          },
+        },
+      },
+    },
+  },
+  {
     "folke/which-key.nvim",
     opts = function(_, opts)
       opts.delay = 0
@@ -247,6 +256,7 @@ return {
         { "<leader>g", group = "[G]it" },
         { "<leader>h", group = "[H]arpoon" },
         { "<leader>o", group = "[O]pen" },
+        { "<leader>r", group = "[R]ename" },
         { "<leader>s", group = "[S]earch", mode = { "n", "v" } },
         { "<leader>t", group = "[T]oggle" },
         { "<leader>w", group = "[W]indows" },
