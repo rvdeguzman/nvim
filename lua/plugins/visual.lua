@@ -37,22 +37,7 @@ return {
       })
 
       opts.sections = vim.tbl_deep_extend("force", opts.sections or {}, {
-        lualine_a = {
-          {
-            "mode",
-            color = function()
-              local mode = vim.fn.mode()
-              if mode == "i" then
-                return { fg = "#000000", bg = "#7fa563", gui = "bold" }
-              elseif mode == "c" then
-                return { fg = "#000000", bg = "#d8647e", gui = "bold" }
-              elseif mode == "v" or mode == "V" or mode == "\22" then
-                return { fg = "#000000", bg = "#7e98e8", gui = "bold" }
-              end
-              return { fg = "#000000", bg = "#fbcb97", gui = "bold" }
-            end,
-          },
-        },
+        lualine_a = { "mode" },
         lualine_b = {},
         lualine_c = {
           { "filename", path = 1 },
