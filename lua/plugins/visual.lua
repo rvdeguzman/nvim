@@ -144,6 +144,17 @@ return {
               desc = "config",
               action = ":lua Snacks.dashboard.pick('files', { cwd = vim.fn.stdpath('config') })",
             },
+            {
+              icon = "",
+              key = "x",
+              desc = "scratch buffer",
+              action = function()
+                vim.cmd("enew")
+                vim.bo.buftype = "nofile"
+                vim.bo.bufhidden = "wipe"
+                vim.bo.swapfile = false
+              end,
+            },
             { icon = "", key = "u", desc = "update plugins", action = ":Lazy sync" },
             { icon = "", key = "m", desc = "mason", action = ":Mason" },
             { icon = "", key = "q", desc = "quit", action = ":qa" },
