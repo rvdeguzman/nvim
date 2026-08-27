@@ -118,35 +118,6 @@ return {
         end
         oil_util.rv_is_oil_bufnr_guarded = true
       end
-
-      local group = vim.api.nvim_create_augroup("RvOilAutoPreview", { clear = true })
-      vim.api.nvim_create_autocmd("User", {
-        group = group,
-        pattern = "OilEnter",
-        desc = "Open Oil preview by default",
-        callback = function(event)
-          local bufnr = event.data and event.data.buf or event.buf
-          vim.schedule(function()
-            if not vim.api.nvim_buf_is_valid(bufnr) then
-              return
-            end
-
-            local win = vim.fn.bufwinid(bufnr)
-            if win == -1 or vim.wo[win].previewwindow or vim.w[win].oil_preview or vim.w[win].oil_auto_previewed then
-              return
-            end
-
-            local current_win = vim.api.nvim_get_current_win()
-            vim.api.nvim_set_current_win(win)
-            vim.w[win].oil_auto_previewed = true
-            require("oil").open_preview()
-
-            if vim.api.nvim_win_is_valid(current_win) then
-              vim.api.nvim_set_current_win(current_win)
-            end
-          end)
-        end,
-      })
     end,
     opts = {
       default_file_explorer = true,
@@ -231,7 +202,13 @@ return {
   {
     "lewis6991/gitsigns.nvim",
     keys = {
-      { "<leader>hb", function() require("gitsigns").blame_line() end, desc = "Blame Line" },
+      {
+        "<leader>hb",
+        function()
+          require("gitsigns").blame_line()
+        end,
+        desc = "Blame Line",
+      },
     },
   },
   {
