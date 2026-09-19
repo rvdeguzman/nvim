@@ -44,8 +44,8 @@ map("n", "<leader>sW", function()
 end, { desc = "LSP workspace symbols" })
 
 -- vim-herdr-navigation (vendored from paulbkim-dev/vim-herdr-navigation
--- editor/nvim.lua, tmux fallback dropped): <C-h/j/k/l> moves between splits,
--- and at a split edge crosses into the neighbouring herdr pane.
+-- editor/nvim.lua): <C-h/j/k/l> moves between splits and across pane edges.
+-- Herdr takes priority; outside Herdr, vim-tmux-navigator handles tmux.
 local function herdr_nav(wincmd, dir)
   local prev = vim.api.nvim_get_current_win()
   vim.cmd("wincmd " .. wincmd)
@@ -62,12 +62,17 @@ local function herdr_nav(wincmd, dir)
 end
 
 for key, nav in pairs({
-  ["<C-h>"] = { "h", "left" },
-  ["<C-j>"] = { "j", "down" },
-  ["<C-k>"] = { "k", "up" },
-  ["<C-l>"] = { "l", "right" },
+  ["<C-h>"] = { "h", "left", "TmuxNavigateLeft" },
+  ["<C-j>"] = { "j", "down", "TmuxNavigateDown" },
+  ["<C-k>"] = { "k", "up", "TmuxNavigateUp" },
+  ["<C-l>"] = { "l", "right", "TmuxNavigateRight" },
 }) do
   map("n", key, function()
-    herdr_nav(nav[1], nav[2])
-  end, { desc = "Navigate " .. nav[2] .. " (vim/herdr)" })
+    local in_herdr = vim.env.HERDR_PANE_ID and vim.env.HERDR_PANE_ID ~= ""
+    if not in_herdr and vim.env.TMUX and vim.env.TMUX ~= "" then
+      vim.cmd(nav[3])
+    else
+      herdr_nav(nav[1], nav[2])
+    end
+  end, { desc = "Navigate " .. nav[2] .. " (vim/herdr/tmux)" })
 end
