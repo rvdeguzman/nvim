@@ -2,6 +2,26 @@
 -- LazyVim defaults still apply; these restore the old Kickstart muscle memory.
 local map = vim.keymap.set
 
+-- Disable LazyVim's Space-u UI shortcuts for now; reserve it for Undotree.
+-- Remove this block to restore the UI prefix, including lazy-loaded toggles.
+local function disable_ui_prefix()
+  local prefix = (vim.g.mapleader or "\\") .. "u"
+  for _, mode in ipairs({ "n", "x" }) do
+    for _, mapping in ipairs(vim.api.nvim_get_keymap(mode)) do
+      if mapping.lhs:sub(1, #prefix) == prefix and #mapping.lhs > #prefix then
+        vim.keymap.del(mode, mapping.lhs)
+      end
+    end
+  end
+end
+disable_ui_prefix()
+vim.api.nvim_create_autocmd("User", {
+  group = vim.api.nvim_create_augroup("UndotreeUiPrefix", { clear = true }),
+  pattern = "LazyLoad",
+  callback = disable_ui_prefix,
+})
+map("n", "<leader>u", "<cmd>UndotreeToggle<CR>", { desc = "Toggle Undotree", nowait = true })
+
 map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlights" })
 map("n", "<C-q>", "<cmd>qa!<CR>", { desc = "Quit all" })
 

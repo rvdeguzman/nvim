@@ -1,4 +1,10 @@
-.PHONY: install-tmux-navigator test-navigation
+.PHONY: install-tmux-navigator test-navigation install-undotree test-undotree
+
+install-undotree:
+	nvim --headless "+lua require('lazy').install({ plugins = { 'undotree' }, wait = true, show = false })" +qa
+
+test-undotree:
+	nvim --headless "+lua dofile('tests/undotree.lua')"
 
 install-tmux-navigator:
 	nvim --headless "+lua require('lazy').install({ plugins = { 'vim-tmux-navigator' }, wait = true, show = false })" +qa
