@@ -63,36 +63,12 @@ map("n", "<leader>sW", function()
   Snacks.picker.lsp_workspace_symbols()
 end, { desc = "LSP workspace symbols" })
 
--- vim-herdr-navigation (vendored from paulbkim-dev/vim-herdr-navigation
--- editor/nvim.lua): <C-h/j/k/l> moves between splits and across pane edges.
--- Herdr takes priority; outside Herdr, vim-tmux-navigator handles tmux.
-local function herdr_nav(wincmd, dir)
-  local prev = vim.api.nvim_get_current_win()
-  vim.cmd("wincmd " .. wincmd)
-  if vim.api.nvim_get_current_win() ~= prev then
-    return -- moved within Neovim
-  end
-  if vim.env.HERDR_PANE_ID and vim.env.HERDR_PANE_ID ~= "" then
-    local herdr = vim.env.HERDR_BIN_PATH
-    if herdr == nil or herdr == "" then
-      herdr = "herdr"
-    end
-    vim.fn.system({ herdr, "pane", "focus", "--direction", dir, "--current" })
-  end
-end
-
-for key, nav in pairs({
-  ["<C-h>"] = { "h", "left", "TmuxNavigateLeft" },
-  ["<C-j>"] = { "j", "down", "TmuxNavigateDown" },
-  ["<C-k>"] = { "k", "up", "TmuxNavigateUp" },
-  ["<C-l>"] = { "l", "right", "TmuxNavigateRight" },
-}) do
+-- <C-h/j/k/l> moves between splits and across pane edges. Inside tmux,
+-- vim-tmux-navigator handles it; otherwise rex-navigator.nvim (a no-op handoff
+-- outside Rex). Both plugins have their default mappings turned off.
+for key, dir in pairs({ ["<C-h>"] = "Left", ["<C-j>"] = "Down", ["<C-k>"] = "Up", ["<C-l>"] = "Right" }) do
   map("n", key, function()
-    local in_herdr = vim.env.HERDR_PANE_ID and vim.env.HERDR_PANE_ID ~= ""
-    if not in_herdr and vim.env.TMUX and vim.env.TMUX ~= "" then
-      vim.cmd(nav[3])
-    else
-      herdr_nav(nav[1], nav[2])
-    end
-  end, { desc = "Navigate " .. nav[2] .. " (vim/herdr/tmux)" })
+    local tmux = vim.env.TMUX
+    vim.cmd((tmux and tmux ~= "" and "TmuxNavigate" or "RexNavigate") .. dir)
+  end, { desc = "Navigate " .. dir:lower() .. " (vim/tmux/rex)" })
 end
